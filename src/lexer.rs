@@ -31,7 +31,13 @@ impl Lexer {
 
         let token = match self.ch {
             '=' => Token::new(TokenType::Assign, "="),
+            '+' => Token::new(TokenType::Plus, "+"),
+            ',' => Token::new(TokenType::Comma, ","),
             ';' => Token::new(TokenType::Semicolon, ";"),
+            '(' => Token::new(TokenType::LParen, "("),
+            ')' => Token::new(TokenType::RParen, ")"),
+            '{' => Token::new(TokenType::LBrace, "{"),
+            '}' => Token::new(TokenType::RBrace, "}"),
             '\0' => Token::new(TokenType::Eof, ""),
             ch if is_letter(ch) => {
                 let literal = self.read_identifier();
@@ -100,6 +106,42 @@ mod tests {
             (TokenType::Ident, "five"),
             (TokenType::Assign, "="),
             (TokenType::Int, "5"),
+            (TokenType::Semicolon, ";"),
+            (TokenType::Eof, ""),
+        ];
+
+        let mut lexer = Lexer::new(input);
+
+        for (expected_type, expected_literal) in tests {
+            let token = lexer.next_token();
+
+            assert_eq!(token.token_type, expected_type);
+            assert_eq!(token.literal, expected_literal);
+        }
+    }
+
+    #[test]
+    fn next_token_reads_function_literal_tokens() {
+        let input = r#"let add = fn(x, y) {
+  x + y;
+};"#;
+
+        let tests = vec![
+            (TokenType::Let, "let"),
+            (TokenType::Ident, "add"),
+            (TokenType::Assign, "="),
+            (TokenType::Function, "fn"),
+            (TokenType::LParen, "("),
+            (TokenType::Ident, "x"),
+            (TokenType::Comma, ","),
+            (TokenType::Ident, "y"),
+            (TokenType::RParen, ")"),
+            (TokenType::LBrace, "{"),
+            (TokenType::Ident, "x"),
+            (TokenType::Plus, "+"),
+            (TokenType::Ident, "y"),
+            (TokenType::Semicolon, ";"),
+            (TokenType::RBrace, "}"),
             (TokenType::Semicolon, ";"),
             (TokenType::Eof, ""),
         ];

@@ -7,8 +7,16 @@ pub enum TokenType {
     Int,
 
     Assign,
+    Plus,
     Semicolon,
 
+    Comma,
+    LParen,
+    RParen,
+    LBrace,
+    RBrace,
+
+    Function,
     Let,
 }
 
@@ -30,6 +38,7 @@ impl Token {
 // 受け取った文字がキーワードか識別しか
 pub fn lookup_ident(ident: &str) -> TokenType {
     match ident {
+        "fn" => TokenType::Function,
         "let" => TokenType::Let,
         _ => TokenType::Ident,
     }
