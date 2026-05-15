@@ -1,6 +1,6 @@
 use crate::token::{Token, TokenType, lookup_ident};
 
-struct Lexer {
+pub(crate) struct Lexer {
     input: Vec<char>,
     position: usize,      // 現在の文字位置
     read_position: usize, //次に読む文字位置
@@ -8,7 +8,7 @@ struct Lexer {
 }
 
 impl Lexer {
-    fn new(input: &str) -> Self {
+    pub(crate) fn new(input: &str) -> Self {
         let mut lexer = Self {
             input: input.chars().collect(),
             position: 0,
@@ -26,7 +26,7 @@ impl Lexer {
         self.read_position += 1;
     }
 
-    fn next_token(&mut self) -> Token {
+    pub(crate) fn next_token(&mut self) -> Token {
         self.skip_whitespace();
 
         let token = match self.ch {
