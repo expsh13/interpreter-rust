@@ -4,19 +4,19 @@ use crate::ast::{Expression, Program, Statement};
 use crate::object::Object;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Environment {
+pub(crate) struct Environment {
     // 変数をMapとして保持する
     store: HashMap<String, Object>,
 }
 
 impl Environment {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             store: HashMap::new(),
         }
     }
 
-    fn get(&self, name: &str) -> Option<&Object> {
+    pub(crate) fn get(&self, name: &str) -> Option<&Object> {
         self.store.get(name)
     }
 
@@ -25,7 +25,7 @@ impl Environment {
     }
 }
 
-fn eval_program(program: &Program, environment: &mut Environment) {
+pub(crate) fn eval_program(program: &Program, environment: &mut Environment) {
     for statement in &program.statements {
         eval_statement(statement, environment);
     }
