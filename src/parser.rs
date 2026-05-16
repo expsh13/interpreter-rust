@@ -228,4 +228,37 @@ mod tests {
 
         assert_eq!(right.value, 1);
     }
+
+    #[test]
+    fn parse_program_reads_let_statement_with_identifier_on_right_in_infix_expression() {
+        let input = "let y = 1 + x;";
+
+        let mut parser = Parser::new(input);
+        let program = parser.parse_program();
+
+        assert_eq!(program.statements.len(), 1);
+
+        let Statement::Let(statement) = &program.statements[0];
+
+        assert_eq!(statement.token.literal, "let");
+        assert_eq!(statement.name.value, "y");
+
+        let Expression::Infix(expression) = &statement.value else {
+            panic!("expected infix expression");
+        };
+
+        assert_eq!(expression.operator, "+");
+
+        let Expression::IntegerLiteral(left) = expression.left.as_ref() else {
+            panic!("expected left integer literal");
+        };
+
+        assert_eq!(left.value, 1);
+
+        let Expression::Identifier(right) = expression.right.as_ref() else {
+            panic!("expected right identifier");
+        };
+
+        assert_eq!(right.value, "x");
+    }
 }
