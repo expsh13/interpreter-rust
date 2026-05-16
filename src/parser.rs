@@ -2,14 +2,14 @@ use crate::ast::{Expression, Identifier, IntegerLiteral, LetStatement, Program, 
 use crate::lexer::Lexer;
 use crate::token::{Token, TokenType};
 
-struct Parser {
+pub(crate) struct Parser {
     lexer: Lexer,
     cur_token: Token,
     peek_token: Token,
 }
 
 impl Parser {
-    fn new(input: &str) -> Self {
+    pub(crate) fn new(input: &str) -> Self {
         let mut parser = Self {
             lexer: Lexer::new(input),
             // 現在のトークン
@@ -23,7 +23,7 @@ impl Parser {
         parser
     }
 
-    fn parse_program(&mut self) -> Program {
+    pub(crate) fn parse_program(&mut self) -> Program {
         let mut program = Program { statements: vec![] };
 
         while self.cur_token.token_type != TokenType::Eof {
