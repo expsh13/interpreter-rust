@@ -9,7 +9,7 @@ use evaluator::{Environment, eval_program};
 use parser::Parser;
 
 fn main() {
-    let input = "let x = 5;";
+    let input = "let x = 2 + 3;";
 
     let mut parser = Parser::new(input);
     let program = parser.parse_program();

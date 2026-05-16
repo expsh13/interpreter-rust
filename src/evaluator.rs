@@ -45,7 +45,17 @@ fn eval_expression(expression: &Expression, environment: &Environment) -> Option
     match expression {
         Expression::IntegerLiteral(value) => Some(Object::Integer(value.value)),
         Expression::Identifier(identifier) => environment.get(&identifier.value).cloned(),
-        Expression::Infix(_) => todo!("エラー解消のため一旦TODO"),
+        Expression::Infix(infix) => {
+            let left = eval_expression(&infix.left, environment)?;
+            let right = eval_expression(&infix.right, environment)?;
+
+            match (infix.operator.as_str(), left, right) {
+                ("+", Object::Integer(left), Object::Integer(right)) => {
+                    Some(Object::Integer(left + right))
+                }
+                _ => None,
+            }
+        }
     }
 }
 
@@ -66,5 +76,18 @@ mod tests {
         eval_program(&program, &mut environment);
 
         assert_eq!(environment.get("x"), Some(&Object::Integer(5)));
+    }
+
+    #[test]
+    fn eval_let_statement_stores_infix_expression_result_in_environment() {
+        let input = "let x = 1 + 2;";
+
+        let mut parser = Parser::new(input);
+        let program = parser.parse_program();
+
+        let mut environment = Environment::new();
+        eval_program(&program, &mut environment);
+
+        assert_eq!(environment.get("x"), Some(&Object::Integer(3)));
     }
 }
