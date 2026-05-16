@@ -1,4 +1,6 @@
-use crate::ast::{Expression, Identifier, IntegerLiteral, LetStatement, Program, Statement};
+use crate::ast::{
+    Expression, Identifier, InfixExpression, IntegerLiteral, LetStatement, Program, Statement,
+};
 use crate::lexer::Lexer;
 use crate::token::{Token, TokenType};
 
@@ -66,6 +68,8 @@ impl Parser {
         }
 
         self.next_token();
+
+        // 右辺
         let value = self.parse_expression()?;
 
         if self.peek_token_is(TokenType::Semicolon) {
@@ -75,19 +79,45 @@ impl Parser {
         Some(Statement::Let(LetStatement { token, name, value }))
     }
 
-    fn parse_expression(&self) -> Option<Expression> {
+    fn parse_expression(&mut self) -> Option<Expression> {
         match self.cur_token.token_type {
             TokenType::Ident => Some(Expression::Identifier(Identifier {
                 token: self.cur_token.clone(),
                 value: self.cur_token.literal.clone(),
             })),
             TokenType::Int => {
+                let token = self.cur_token.clone();
                 let value = self.cur_token.literal.parse::<i64>().ok()?;
 
-                Some(Expression::IntegerLiteral(IntegerLiteral {
-                    token: self.cur_token.clone(),
-                    value,
-                }))
+                if !self.peek_token_is(TokenType::Plus) {
+                    Some(Expression::IntegerLiteral(IntegerLiteral {
+                        token: self.cur_token.clone(),
+                        value,
+                    }))
+                } else {
+                    self.next_token();
+                    let operator_token = self.cur_token.clone();
+
+                    if !self.expect_peek(TokenType::Int) {
+                        return None;
+                    }
+
+                    let right_token = self.cur_token.clone();
+                    let right_value = self.cur_token.literal.parse::<i64>().ok()?;
+
+                    Some(Expression::Infix(InfixExpression {
+                        token: operator_token,
+                        left: Box::new(Expression::IntegerLiteral(IntegerLiteral {
+                            token: token.clone(),
+                            value,
+                        })),
+                        operator: '+'.to_string(),
+                        right: Box::new(Expression::IntegerLiteral(IntegerLiteral {
+                            token: right_token,
+                            value: right_value,
+                        })),
+                    }))
+                }
             }
             _ => None,
         }
@@ -131,5 +161,38 @@ mod tests {
         };
 
         assert_eq!(value.value, 5);
+    }
+
+    #[test]
+    fn parse_program_reads_let_statement_with_infix_expression() {
+        let input = "let x = 1 + 2;";
+
+        let mut parser = Parser::new(input);
+        let program = parser.parse_program();
+
+        assert_eq!(program.statements.len(), 1);
+
+        let Statement::Let(statement) = &program.statements[0];
+
+        assert_eq!(statement.token.literal, "let");
+        assert_eq!(statement.name.value, "x");
+
+        let Expression::Infix(expression) = &statement.value else {
+            panic!("expected infix expression");
+        };
+
+        assert_eq!(expression.operator, "+");
+
+        let Expression::IntegerLiteral(left) = expression.left.as_ref() else {
+            panic!("expected left integer literal");
+        };
+
+        assert_eq!(left.value, 1);
+
+        let Expression::IntegerLiteral(right) = expression.right.as_ref() else {
+            panic!("expected right integer literal");
+        };
+
+        assert_eq!(right.value, 2);
     }
 }

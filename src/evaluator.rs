@@ -45,6 +45,7 @@ fn eval_expression(expression: &Expression, environment: &Environment) -> Option
     match expression {
         Expression::IntegerLiteral(value) => Some(Object::Integer(value.value)),
         Expression::Identifier(identifier) => environment.get(&identifier.value).cloned(),
+        Expression::Infix(_) => todo!("エラー解消のため一旦TODO"),
     }
 }
 

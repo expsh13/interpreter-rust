@@ -21,6 +21,7 @@ pub struct LetStatement {
 pub enum Expression {
     Identifier(Identifier),
     IntegerLiteral(IntegerLiteral),
+    Infix(InfixExpression),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,4 +34,12 @@ pub struct Identifier {
 pub struct IntegerLiteral {
     pub token: Token,
     pub value: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InfixExpression {
+    pub token: Token,
+    pub left: Box<Expression>,
+    pub operator: String,
+    pub right: Box<Expression>,
 }
