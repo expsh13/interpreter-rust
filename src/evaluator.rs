@@ -90,4 +90,34 @@ mod tests {
 
         assert_eq!(environment.get("x"), Some(&Object::Integer(3)));
     }
+
+    #[test]
+    fn eval_let_statement_stores_identifier_left_infix_expression_result_in_environment() {
+        let input = r#"let x = 1 + 2;
+let y = x + 1;"#;
+
+        let mut parser = Parser::new(input);
+        let program = parser.parse_program();
+
+        let mut environment = Environment::new();
+        eval_program(&program, &mut environment);
+
+        assert_eq!(environment.get("x"), Some(&Object::Integer(3)));
+        assert_eq!(environment.get("y"), Some(&Object::Integer(4)));
+    }
+
+    #[test]
+    fn eval_let_statement_stores_identifier_right_infix_expression_result_in_environment() {
+        let input = r#"let x = 1 + 2;
+let y = 1 + x;"#;
+
+        let mut parser = Parser::new(input);
+        let program = parser.parse_program();
+
+        let mut environment = Environment::new();
+        eval_program(&program, &mut environment);
+
+        assert_eq!(environment.get("x"), Some(&Object::Integer(3)));
+        assert_eq!(environment.get("y"), Some(&Object::Integer(4)));
+    }
 }

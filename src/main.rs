@@ -9,7 +9,8 @@ use evaluator::{Environment, eval_program};
 use parser::Parser;
 
 fn main() {
-    let input = "let x = 2 + 3;";
+    let input = r#"let x = 1 + 2;
+let y = x + 1;"#;
 
     let mut parser = Parser::new(input);
     let program = parser.parse_program();
@@ -19,4 +20,5 @@ fn main() {
 
     println!("input: {input}");
     println!("x = {:?}", environment.get("x"));
+    println!("y = {:?}", environment.get("y"));
 }

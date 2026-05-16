@@ -80,47 +80,47 @@ impl Parser {
     }
 
     fn parse_expression(&mut self) -> Option<Expression> {
+        let left = self.parse_primary_expression()?;
+
+        if !self.peek_token_is(TokenType::Plus) {
+            return Some(left);
+        }
+
+        self.next_token();
+        self.parse_infix_expression(left)
+    }
+
+    fn parse_primary_expression(&self) -> Option<Expression> {
         match self.cur_token.token_type {
             TokenType::Ident => Some(Expression::Identifier(Identifier {
                 token: self.cur_token.clone(),
                 value: self.cur_token.literal.clone(),
             })),
             TokenType::Int => {
-                let token = self.cur_token.clone();
                 let value = self.cur_token.literal.parse::<i64>().ok()?;
 
-                if !self.peek_token_is(TokenType::Plus) {
-                    Some(Expression::IntegerLiteral(IntegerLiteral {
-                        token: self.cur_token.clone(),
-                        value,
-                    }))
-                } else {
-                    self.next_token();
-                    let operator_token = self.cur_token.clone();
-
-                    if !self.expect_peek(TokenType::Int) {
-                        return None;
-                    }
-
-                    let right_token = self.cur_token.clone();
-                    let right_value = self.cur_token.literal.parse::<i64>().ok()?;
-
-                    Some(Expression::Infix(InfixExpression {
-                        token: operator_token,
-                        left: Box::new(Expression::IntegerLiteral(IntegerLiteral {
-                            token: token.clone(),
-                            value,
-                        })),
-                        operator: '+'.to_string(),
-                        right: Box::new(Expression::IntegerLiteral(IntegerLiteral {
-                            token: right_token,
-                            value: right_value,
-                        })),
-                    }))
-                }
+                Some(Expression::IntegerLiteral(IntegerLiteral {
+                    token: self.cur_token.clone(),
+                    value,
+                }))
             }
             _ => None,
         }
+    }
+
+    fn parse_infix_expression(&mut self, left: Expression) -> Option<Expression> {
+        let token = self.cur_token.clone();
+        let operator = self.cur_token.literal.clone();
+
+        self.next_token();
+        let right = self.parse_primary_expression()?;
+
+        Some(Expression::Infix(InfixExpression {
+            token,
+            left: Box::new(left),
+            operator,
+            right: Box::new(right),
+        }))
     }
 
     fn expect_peek(&mut self, token_type: TokenType) -> bool {
