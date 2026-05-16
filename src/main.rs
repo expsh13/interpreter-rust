@@ -6,6 +6,7 @@ mod parser;
 mod token;
 
 use evaluator::{Environment, eval_program};
+use object::Object;
 use parser::Parser;
 
 fn main() {
@@ -19,6 +20,12 @@ let y = x + 1;"#;
     eval_program(&program, &mut environment);
 
     println!("input: {input}");
-    println!("x = {:?}", environment.get("x"));
-    println!("y = {:?}", environment.get("y"));
+    print_binding("x", &environment);
+    print_binding("y", &environment);
+}
+
+fn print_binding(name: &str, environment: &Environment) {
+    if let Some(Object::Integer(value)) = environment.get(name) {
+        println!("{name} = {value}");
+    }
 }
